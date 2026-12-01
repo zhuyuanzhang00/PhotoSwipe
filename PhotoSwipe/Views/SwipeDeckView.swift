@@ -8,6 +8,7 @@ struct SwipeDeckView: View {
     @Environment(\.displayScale) private var displayScale
     @State private var dragOffset: CGSize = .zero
     @State private var isFlinging = false
+    @State private var isPhotoZoomed = false
     @State private var sharePayload: SharePayload?
     @State private var isPreparingShare = false
 
@@ -37,11 +38,13 @@ struct SwipeDeckView: View {
                         isSharing: isPreparingShare,
                         onDelete: { fling(.delete, width: proxy.size.width) },
                         onUndo: { undoLast() },
-                        onShare: { shareCurrent() }
+                        onShare: { shareCurrent() },
+                        isZoomed: $isPhotoZoomed
                     )
                     .id(current.id)
                     .padding(cardPadding)
-                    .gesture(dragGesture(size: proxy.size))
+                    // Keep pinch/pan on the photo while zoomed; disable card swipe.
+                    .gesture(dragGesture(size: proxy.size), including: isPhotoZoomed ? .subviews : .all)
                 }
             }
             .safeAreaInset(edge: .top) {
@@ -52,6 +55,15 @@ struct SwipeDeckView: View {
             }
             .onChange(of: proxy.size) {
                 viewModel.updateCacheTarget(size: proxy.size, scale: displayScale)
+            }
+            .onChange(of: viewModel.currentPhoto?.id) {
+                isPhotoZoomed = false
+                dragOffset = .zero
+            }
+            .onChange(of: isPhotoZoomed) {
+                if isPhotoZoomed {
+                    dragOffset = .zero
+                }
             }
             .sheet(item: $sharePayload) { payload in
                 ShareSheet(items: payload.items)
@@ -95,12 +107,12 @@ struct SwipeDeckView: View {
     private func dragGesture(size: CGSize) -> some Gesture {
         DragGesture()
             .onChanged { value in
-                guard viewModel.canSwipe, !isFlinging else { return }
+                guard viewModel.canSwipe, !isFlinging, !isPhotoZoomed else { return }
                 if hypot(value.translation.width, value.translation.height) < 12 { return }
                 dragOffset = value.translation
             }
             .onEnded { value in
-                guard viewModel.canSwipe, !isFlinging else {
+                guard viewModel.canSwipe, !isFlinging, !isPhotoZoomed else {
                     withAnimation(.spring(response: 0.32, dampingFraction: 0.82)) {
                         dragOffset = .zero
                     }
