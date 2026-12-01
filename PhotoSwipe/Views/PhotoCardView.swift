@@ -10,6 +10,7 @@ struct PhotoCardView: View {
     let onDelete: () -> Void
     let onUndo: () -> Void
     let onShare: () -> Void
+    @Binding var isZoomed: Bool
 
     @State private var locationText = "Looking up location…"
 
@@ -27,7 +28,12 @@ struct PhotoCardView: View {
 
     var body: some View {
         ZStack {
-            PhotoImageView(asset: item.asset, loader: loader)
+            PhotoImageView(
+                asset: item.asset,
+                loader: loader,
+                zoomEnabled: true,
+                isZoomed: $isZoomed
+            )
 
             LinearGradient(
                 colors: [
@@ -65,8 +71,10 @@ struct PhotoCardView: View {
                         .padding(.vertical, 6)
                         .background(.black.opacity(0.35), in: Capsule())
                 }
+                .allowsHitTesting(false)
 
-                Spacer()
+                Spacer(minLength: 0)
+                    .allowsHitTesting(false)
 
                 HStack(spacing: 28) {
                     Button(action: onUndo) {
