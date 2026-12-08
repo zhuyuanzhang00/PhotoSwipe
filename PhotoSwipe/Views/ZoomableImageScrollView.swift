@@ -83,6 +83,8 @@ final class ZoomScrollView: UIScrollView, UIScrollViewDelegate {
         imageView.contentMode = .scaleToFill
         imageView.isUserInteractionEnabled = true
         imageView.clipsToBounds = true
+        imageView.accessibilityIdentifier = "zoomable-photo-image"
+        accessibilityIdentifier = "zoomable-photo"
         addSubview(imageView)
     }
 
