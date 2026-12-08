@@ -48,6 +48,7 @@ struct EndOfQueueView: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Color.black.ignoresSafeArea())
+        .accessibilityIdentifier("end-of-queue")
     }
 
     private var emptyCopy: String {

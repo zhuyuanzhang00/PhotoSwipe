@@ -69,6 +69,7 @@ struct ConfirmationView: View {
                 .padding(.top, 8)
             }
             .background(Color.black.ignoresSafeArea())
+            .accessibilityIdentifier("review-deletion")
             .navigationTitle("Review")
             .navigationBarTitleDisplayMode(.inline)
             .toolbarBackground(.visible, for: .navigationBar)

@@ -131,6 +131,7 @@ struct PhotoCardView: View {
                 .padding(28)
         }
         .clipShape(RoundedRectangle(cornerRadius: 28, style: .continuous))
+        .accessibilityIdentifier("current-photo-card")
         .offset(dragOffset)
         .rotationEffect(.degrees(rotation))
         .task(id: item.id) {

@@ -32,5 +32,6 @@ struct PermissionDeniedView: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Color.black.ignoresSafeArea())
+        .accessibilityIdentifier("permission-denied")
     }
 }

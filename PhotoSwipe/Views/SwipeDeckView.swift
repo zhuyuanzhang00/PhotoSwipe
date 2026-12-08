@@ -26,6 +26,7 @@ struct SwipeDeckView: View {
                         .opacity(0.55)
                         .padding(cardPadding)
                         .allowsHitTesting(false)
+                        .accessibilityIdentifier("preview-photo")
                 }
 
                 if let current = viewModel.currentPhoto {
@@ -47,6 +48,7 @@ struct SwipeDeckView: View {
                     .gesture(dragGesture(size: proxy.size), including: isPhotoZoomed ? .subviews : .all)
                 }
             }
+            .accessibilityIdentifier("swipe-deck")
             .safeAreaInset(edge: .top) {
                 deckHeader
             }
