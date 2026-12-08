@@ -190,6 +190,38 @@ final class CurationViewModel {
         }
     }
 
+    func removeDeletedPhotos(_ ids: Set<String>) {
+        guard !ids.isEmpty else { return }
+        queue.removeAll { ids.contains($0.id) }
+        originalQueue.removeAll { ids.contains($0.id) }
+        for id in ids {
+            selections.removeValue(forKey: id)
+        }
+        history.removeAll { ids.contains($0.item.id) }
+
+        switch phase {
+        case .loading, .finished:
+            updateImageCache()
+        case .browsing:
+            if queue.isEmpty {
+                finishQueue()
+            } else {
+                updateImageCache()
+            }
+        case .confirming:
+            if selections.isEmpty {
+                if queue.isEmpty {
+                    markSelectedDayCompleted()
+                    didCompleteReview = true
+                    phase = .finished
+                } else {
+                    phase = .browsing
+                }
+            }
+            updateImageCache()
+        }
+    }
+
     func selectDate(_ date: Date) {
         selectedDate = date
         Task { await loadFeed() }

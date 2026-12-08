@@ -3,6 +3,7 @@ import SwiftUI
 struct EndOfQueueView: View {
     @Bindable var viewModel: CurationViewModel
     var onPickDay: () -> Void
+    var onFindDuplicates: () -> Void
 
     var body: some View {
         VStack(spacing: 22) {
@@ -22,16 +23,24 @@ struct EndOfQueueView: View {
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, 32)
 
-            Button(action: onPickDay) {
-                Label("Pick another day", systemImage: "calendar")
-                    .font(.headline)
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 14)
+            HStack(spacing: 12) {
+                CircleIconButton(
+                    systemName: "square.on.square",
+                    label: "Find duplicate photos",
+                    action: onFindDuplicates
+                )
+
+                Button(action: onPickDay) {
+                    Label("Pick another day", systemImage: "calendar")
+                        .font(.headline)
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 14)
+                }
+                .buttonStyle(.borderedProminent)
+                .tint(.white)
+                .foregroundStyle(.black)
             }
-            .buttonStyle(.borderedProminent)
-            .tint(.white)
-            .foregroundStyle(.black)
-            .padding(.horizontal, 40)
+            .padding(.horizontal, 28)
             .padding(.top, 8)
 
             if viewModel.canUndo {

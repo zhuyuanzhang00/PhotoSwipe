@@ -3,6 +3,7 @@ import SwiftUI
 struct ContentView: View {
     @State private var viewModel = CurationViewModel()
     @State private var showDayPicker = false
+    @State private var showDuplicates = false
 
     var body: some View {
         Group {
@@ -30,6 +31,12 @@ struct ContentView: View {
             DayPickerSheet(viewModel: viewModel)
                 .presentationDetents([.large])
         }
+        .sheet(isPresented: $showDuplicates) {
+            DuplicateFinderSheet { deleted in
+                viewModel.removeDeletedPhotos(deleted)
+            }
+            .presentationDetents([.large])
+        }
     }
 
     @ViewBuilder
@@ -38,11 +45,19 @@ struct ContentView: View {
         case .loading:
             loadingView(message: "Loading On This Day…")
         case .browsing:
-            SwipeDeckView(viewModel: viewModel, onPickDay: { showDayPicker = true })
+            SwipeDeckView(
+                viewModel: viewModel,
+                onPickDay: { showDayPicker = true },
+                onFindDuplicates: { showDuplicates = true }
+            )
         case .confirming:
             ConfirmationView(viewModel: viewModel)
         case .finished:
-            EndOfQueueView(viewModel: viewModel, onPickDay: { showDayPicker = true })
+            EndOfQueueView(
+                viewModel: viewModel,
+                onPickDay: { showDayPicker = true },
+                onFindDuplicates: { showDuplicates = true }
+            )
         }
     }
 
