@@ -32,17 +32,20 @@ enum PhotoLibraryService {
             guard let date = asset.creationDate else { return }
             let parts = calendar.dateComponents([.month, .day], from: date)
             guard parts.month == month, parts.day == day else { return }
-            matches.append(
-                PhotoItem(
-                    id: asset.localIdentifier,
-                    asset: asset,
-                    creationDate: date,
-                    location: asset.location
-                )
-            )
+            matches.append(makeItem(asset))
         }
 
         return matches
+    }
+
+    nonisolated static func fetchAllImages() -> [PhotoItem] {
+        let result = PHAsset.fetchAssets(with: .image, options: makeFetchOptions())
+        var photos: [PhotoItem] = []
+        photos.reserveCapacity(result.count)
+        result.enumerateObjects { asset, _, _ in
+            photos.append(makeItem(asset))
+        }
+        return photos
     }
 
     static func fileSize(of asset: PHAsset) -> Int64 {
@@ -65,6 +68,15 @@ enum PhotoLibraryService {
         try await PHPhotoLibrary.shared().performChanges {
             PHAssetChangeRequest.deleteAssets(assets)
         }
+    }
+
+    nonisolated private static func makeItem(_ asset: PHAsset) -> PhotoItem {
+        PhotoItem(
+            id: asset.localIdentifier,
+            asset: asset,
+            creationDate: asset.creationDate,
+            location: asset.location
+        )
     }
 
     nonisolated private static func makeFetchOptions() -> PHFetchOptions {

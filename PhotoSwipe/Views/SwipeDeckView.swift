@@ -4,6 +4,7 @@ import UIKit
 struct SwipeDeckView: View {
     @Bindable var viewModel: CurationViewModel
     var onPickDay: () -> Void
+    var onFindDuplicates: () -> Void
 
     @Environment(\.displayScale) private var displayScale
     @State private var dragOffset: CGSize = .zero
@@ -76,29 +77,35 @@ struct SwipeDeckView: View {
     }
 
     private var deckHeader: some View {
-        Button(action: onPickDay) {
-            HStack {
+        HStack(spacing: 10) {
+            Button(action: onPickDay) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text("On This Day")
                         .font(.headline)
                         .foregroundStyle(.white)
+                        .lineLimit(1)
                     Text(viewModel.selectedDayTitle)
                         .font(.subheadline)
                         .foregroundStyle(.white.opacity(0.7))
+                        .lineLimit(1)
                 }
-
-                Spacer(minLength: 12)
-
-                Image(systemName: "calendar")
-                    .font(.title3)
-                    .foregroundStyle(.white)
-                    .frame(width: 44, height: 44)
-                    .background(.white.opacity(0.12), in: Circle())
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .contentShape(Rectangle())
             }
-            .contentShape(Rectangle())
+            .buttonStyle(.plain)
+            .accessibilityLabel("Pick a day, currently \(viewModel.selectedDayTitle)")
+
+            CircleIconButton(
+                systemName: "square.on.square",
+                label: "Find duplicate photos",
+                action: onFindDuplicates
+            )
+            CircleIconButton(
+                systemName: "calendar",
+                label: "Pick a day",
+                action: onPickDay
+            )
         }
-        .buttonStyle(.plain)
-        .accessibilityLabel("Pick a day, currently \(viewModel.selectedDayTitle)")
         .padding(.horizontal, 20)
         .padding(.top, 6)
         .padding(.bottom, 4)
